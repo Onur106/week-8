@@ -1,54 +1,48 @@
-"""
-Exercise 1.2: Summarise Pokémon Details (Stub)
-- Fetch Pokémon data from the PokéAPI.
-- Extract specific details: name, types, stats, and image URL.
-- Display the extracted details in a readable format.
-"""
 
 import httpx
 
+
 def summarise_pokemon(name):
-    """Fetch and summarise Pokémon details."""
-    # TODO: Construct the URL using the Pokémon name
     
+    url = f"https://pokeapi.co/api/v2/pokemon/{name.lower()}"
 
-    # TODO: Make a GET request to the URL
-    
+    try:
+        response = httpx.get(url, timeout=10.0)
+    except Exception as exc:
+        print(f"Request failed: {exc}")
+        return
 
-    # TODO: Check if the response is successful (status_code == 200)
-    
-        # TODO: Parse the JSON response
-        
+    if response.status_code == 200:
+        try:
+            data = response.json()
+        except ValueError:
+            print("Failed to parse JSON response")
+            return
 
-        # TODO: Extract the Pokémon's name
-        
+        pokemon_name = data.get("name", name)
+        types = [t["type"]["name"] for t in data.get("types", [])]
+        stats = {s["stat"]["name"]: s["base_stat"] for s in data.get("stats", [])}
+        image_url = data.get("sprites", {}).get("front_default")
 
-        # TODO: Extract the Pokémon's types (list comprehension pulling type_info['type']['name'])
-        
+        print(f"Name: {pokemon_name.capitalize()}")
+        print(f"Types: {', '.join(types) if types else 'Unknown'}")
+        print("Base Stats:")
+        for stat, value in stats.items():
+            print(f"  {stat.capitalize()}: {value}")
+        print(f"Image URL: {image_url}")
+    elif response.status_code == 404:
+        print(f"Error: Pokémon '{name}' not found!")
+    else:
+        print(f"Error: received status code {response.status_code}")
 
-        # TODO: Extract the Pokémon's base stats
-        
 
-        # TODO: Extract the Pokémon's image URL
-        
+if __name__ == "__main__":
+    summarise_pokemon("squirtle")
 
-        # TODO: Print the details in a readable format
-    #     print(f"Name: {name}")
-    #     print(f"Types: {', '.join(types)}")
-    #     print("Base Stats:")
-    #     for stat, value in stats.items():
-    #         print(f"  {stat.capitalize()}: {value}")
-    #     print(f"Image URL: {image_url}")
-    # else:
-    #     # TODO: Print an error message if the Pokémon is not found
+    """
+    Hints:
+    - Use data['types'] for the Pokémon’s types.
+    - Use data['stats'] for the Pokémon’s base stats.
+    - Use a loop to format and display lists or dictionaries.
+    """
     #     print(f"Error: Pokémon '{name}' not found!")
-
-# Example usage
-# summarise_pokemon("squirtle")
-
-"""
-Hints:
-- Use data['types'] for the Pokémon’s types.
-- Use data['stats'] for the Pokémon’s base stats.
-- Use a loop to format and display lists or dictionaries.
-"""

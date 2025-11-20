@@ -10,17 +10,35 @@ import json
 
 def fetch_pokemon(name):
     """Fetch Pokémon data from the PokéAPI and display raw JSON."""
-    # TODO: Construct the URL using the Pokémon name (hint: f"https://pokeapi.co/api/v2/pokemon/{name.lower()}")
+    # Construct the URL using the Pokémon name
+    url = f"https://pokeapi.co/api/v2/pokemon/{name.lower()}"
 
-    # TODO: Make a GET request to the URL with httpx
+    # Make a GET request to the URL with httpx
+    try:
+        response = httpx.get(url, timeout=10.0)
+    except Exception as exc:
+        print(f"Request failed: {exc}")
+        return
 
-    # TODO: Check if the response is successful (status_code == 200)
-        # TODO: Parse the JSON response and pretty-print it with json.dumps(..., indent=4)
-    # else:
-        # TODO: Print an error message if the Pokémon is not found
+    # Check if the response is successful (status_code == 200)
+    if response.status_code == 200:
+        try:
+            data = response.json()
+        except ValueError:
+            print("Failed to parse JSON response")
+            return
 
-# Example usage
-# fetch_pokemon("squirtle")
+        # Pretty-print the JSON
+        print(json.dumps(data, indent=4))
+    elif response.status_code == 404:
+        print(f"Pokémon '{name}' not found (404)")
+    else:
+        print(f"Error: received status code {response.status_code}")
+
+if __name__ == "__main__":
+    # Quick example: change the name below or pass another one
+    # Note: this requires network access and `httpx` installed in the environment
+    fetch_pokemon("squirtle")
 
 """
 Hints:
